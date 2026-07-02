@@ -17,7 +17,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { cleanUiTokens } from "../../storybook/tokens/cleanUiTokens";
+import { altocumulusTokens } from "../../storybook/tokens/altocumulusTokens";
 import type { InspectionSegment, TacticalBottomSheetProps } from "./types";
 
 interface SegmentConfig {
@@ -103,7 +103,7 @@ export function TacticalBottomSheet({
 			<View style={styles.overlay}>
 				<Pressable style={styles.backdrop} onPress={handleClose}>
 					<BlurView
-						intensity={40}
+						intensity={48}
 						tint="light"
 						style={StyleSheet.absoluteFill}
 						pointerEvents="none"
@@ -115,7 +115,7 @@ export function TacticalBottomSheet({
 					style={[
 						styles.sheet,
 						{
-							paddingBottom: insets.bottom + cleanUiTokens.spacingMd,
+							paddingBottom: insets.bottom + altocumulusTokens.spacingMd,
 							transform: [{ translateY }],
 						},
 					]}
@@ -138,7 +138,7 @@ export function TacticalBottomSheet({
 						>
 							<X
 								size={20}
-								color={cleanUiTokens.textSecondary}
+								color={altocumulusTokens.textMuted}
 								strokeWidth={2}
 							/>
 						</Pressable>
@@ -150,31 +150,31 @@ export function TacticalBottomSheet({
 						segment={aircraft}
 						config={{
 							icon: Plane,
-							backgroundColor: cleanUiTokens.segmentGreenBg,
-							foregroundColor: cleanUiTokens.segmentGreenFg,
+							backgroundColor: altocumulusTokens.segmentGreenBg,
+							foregroundColor: altocumulusTokens.segmentGreenFg,
 						}}
 					/>
 					<SegmentPill
 						segment={equipment}
 						config={{
 							icon: Package,
-							backgroundColor: cleanUiTokens.segmentYellowBg,
-							foregroundColor: cleanUiTokens.segmentYellowFg,
+							backgroundColor: altocumulusTokens.segmentYellowBg,
+							foregroundColor: altocumulusTokens.segmentYellowFg,
 						}}
 					/>
 					<SegmentPill
 						segment={weather}
 						config={{
 							icon: CloudSun,
-							backgroundColor: cleanUiTokens.segmentPurpleBg,
-							foregroundColor: cleanUiTokens.segmentPurpleFg,
+							backgroundColor: altocumulusTokens.segmentPurpleBg,
+							foregroundColor: altocumulusTokens.segmentPurpleFg,
 						}}
 					/>
 
 					<View style={styles.signatureRow}>
 						<PenLine
 							size={14}
-							color={cleanUiTokens.segmentPurpleFg}
+							color={altocumulusTokens.segmentPurpleFg}
 							strokeWidth={2}
 						/>
 						<Text style={styles.signatureText}>
@@ -212,51 +212,51 @@ const styles = StyleSheet.create({
 	},
 	backdropTint: {
 		...StyleSheet.absoluteFillObject,
-		backgroundColor: "rgba(0,0,0,0.25)",
+		backgroundColor: "rgba(10, 17, 40, 0.18)",
 	},
 	sheetHeader: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		marginBottom: cleanUiTokens.spacingMd,
+		marginBottom: altocumulusTokens.spacingMd,
 	},
 	handleHitArea: {
 		flex: 1,
 		alignItems: "center",
-		paddingVertical: cleanUiTokens.spacingSm,
+		paddingVertical: altocumulusTokens.spacingSm,
 	},
 	closeButton: {
 		position: "absolute",
 		right: 0,
 		top: 0,
-		padding: cleanUiTokens.spacingSm,
+		padding: altocumulusTokens.spacingSm,
 	},
 	sheet: {
-		backgroundColor: cleanUiTokens.surface,
+		backgroundColor: altocumulusTokens.surface,
 		borderTopLeftRadius: 24,
 		borderTopRightRadius: 24,
-		paddingHorizontal: cleanUiTokens.spacingLg,
-		paddingTop: cleanUiTokens.spacingMd,
+		paddingHorizontal: altocumulusTokens.spacingLg,
+		paddingTop: altocumulusTokens.spacingMd,
 	},
 	handle: {
 		width: 40,
 		height: 4,
 		borderRadius: 2,
-		backgroundColor: cleanUiTokens.surfaceMuted,
+		backgroundColor: altocumulusTokens.background,
 	},
 	sheetTitle: {
-		fontFamily: cleanUiTokens.fontBold,
+		fontFamily: altocumulusTokens.fontBold,
 		fontSize: 18,
-		color: cleanUiTokens.textPrimary,
-		marginBottom: cleanUiTokens.spacingMd,
+		color: altocumulusTokens.textMain,
+		marginBottom: altocumulusTokens.spacingMd,
 	},
 	segment: {
 		flexDirection: "row",
 		alignItems: "center",
-		borderRadius: cleanUiTokens.radiusPill,
-		padding: cleanUiTokens.spacingMd,
-		marginBottom: cleanUiTokens.spacingSm,
-		gap: cleanUiTokens.spacingMd,
+		borderRadius: altocumulusTokens.radiusPill,
+		padding: altocumulusTokens.spacingMd,
+		marginBottom: altocumulusTokens.spacingSm,
+		gap: altocumulusTokens.spacingMd,
 	},
 	iconCircle: {
 		width: 36,
@@ -267,62 +267,63 @@ const styles = StyleSheet.create({
 	},
 	segmentText: { flex: 1 },
 	segmentLabel: {
-		fontFamily: cleanUiTokens.fontSemiBold,
+		fontFamily: altocumulusTokens.fontSemiBold,
 		fontSize: 11,
 		textTransform: "uppercase",
 		letterSpacing: 0.6,
 	},
 	segmentValue: {
-		fontFamily: cleanUiTokens.fontBold,
+		fontFamily: altocumulusTokens.fontBold,
 		fontSize: 15,
-		color: cleanUiTokens.textPrimary,
+		color: altocumulusTokens.textMain,
 		marginTop: 2,
 	},
 	segmentDetail: {
-		fontFamily: cleanUiTokens.fontRegular,
+		fontFamily: altocumulusTokens.fontRegular,
 		fontSize: 12,
-		color: cleanUiTokens.textSecondary,
+		color: altocumulusTokens.textMuted,
 		marginTop: 2,
 	},
 	signatureRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 6,
-		marginTop: cleanUiTokens.spacingSm,
-		marginBottom: cleanUiTokens.spacingMd,
+		marginTop: altocumulusTokens.spacingSm,
+		marginBottom: altocumulusTokens.spacingMd,
 	},
 	signatureText: {
-		fontFamily: cleanUiTokens.fontRegular,
+		fontFamily: altocumulusTokens.fontRegular,
 		fontSize: 12,
-		color: cleanUiTokens.segmentPurpleFg,
+		color: altocumulusTokens.segmentPurpleFg,
 	},
 	footer: {
 		flexDirection: "row",
-		gap: cleanUiTokens.spacingMd,
+		gap: altocumulusTokens.spacingMd,
 	},
 	ignoreButton: {
 		flex: 1,
 		paddingVertical: 14,
-		borderRadius: cleanUiTokens.radiusPill,
+		borderRadius: altocumulusTokens.radiusPill,
 		borderWidth: 1,
-		borderColor: cleanUiTokens.surfaceMuted,
+		borderColor: altocumulusTokens.textMuted,
 		alignItems: "center",
+		backgroundColor: altocumulusTokens.surface,
 	},
 	ignoreLabel: {
-		fontFamily: cleanUiTokens.fontSemiBold,
+		fontFamily: altocumulusTokens.fontSemiBold,
 		fontSize: 15,
-		color: cleanUiTokens.textSecondary,
+		color: altocumulusTokens.textMain,
 	},
 	shareButton: {
 		flex: 1,
 		paddingVertical: 14,
-		borderRadius: cleanUiTokens.radiusPill,
-		backgroundColor: cleanUiTokens.surfaceMuted,
+		borderRadius: altocumulusTokens.radiusPill,
+		backgroundColor: altocumulusTokens.primaryAccent,
 		alignItems: "center",
 	},
 	shareLabel: {
-		fontFamily: cleanUiTokens.fontBold,
+		fontFamily: altocumulusTokens.fontBold,
 		fontSize: 15,
-		color: cleanUiTokens.textPrimary,
+		color: altocumulusTokens.surface,
 	},
 });

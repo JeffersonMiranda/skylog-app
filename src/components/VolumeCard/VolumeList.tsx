@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet } from "react-native";
-import { cleanUiTokens } from "../../storybook/tokens/cleanUiTokens";
+import { altocumulusTokens } from "../../storybook/tokens/altocumulusTokens";
 import type { VolumeCardProps } from "./types";
 import { VolumeCard } from "./VolumeCard";
 
@@ -10,6 +10,7 @@ interface Props {
 export function VolumeList({ volumes }: Props) {
 	return (
 		<ScrollView
+			style={styles.scroll}
 			contentContainerStyle={styles.list}
 			showsVerticalScrollIndicator={false}
 		>
@@ -21,8 +22,12 @@ export function VolumeList({ volumes }: Props) {
 }
 
 const styles = StyleSheet.create({
+	scroll: {
+		flex: 1,
+		backgroundColor: altocumulusTokens.background,
+	},
 	list: {
-		padding: cleanUiTokens.spacingMd,
-		gap: cleanUiTokens.spacingMd,
+		padding: altocumulusTokens.spacingMd,
+		gap: altocumulusTokens.spacingMd,
 	},
 });

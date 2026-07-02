@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
-	cleanUiStyles,
-	cleanUiTokens,
-} from "../../storybook/tokens/cleanUiTokens";
+	altocumulusStyles,
+	altocumulusTokens,
+} from "../../storybook/tokens/altocumulusTokens";
 import type { VolumeCardProps } from "./types";
 
 export function VolumeCard({
@@ -19,9 +19,9 @@ export function VolumeCard({
 
 	const content = (
 		<View style={styles.card}>
-			<Text style={cleanUiStyles.title}>{title}</Text>
-			<Text style={cleanUiStyles.subtitle}>{dateRange}</Text>
-			<Text style={cleanUiStyles.meta}>
+			<Text style={altocumulusStyles.title}>{title}</Text>
+			<Text style={altocumulusStyles.subtitle}>{dateRange}</Text>
+			<Text style={altocumulusStyles.meta}>
 				{totalFlightHours} total flight time
 			</Text>
 		</View>
@@ -43,8 +43,8 @@ export function VolumeCard({
 
 const styles = StyleSheet.create({
 	card: {
-		...cleanUiStyles.card,
-		backgroundColor: cleanUiTokens.surfaceMuted,
+		...altocumulusStyles.card,
+		backgroundColor: altocumulusTokens.surface,
 	},
-	pressed: { opacity: 0.92 },
+	pressed: { opacity: 0.94 },
 });
