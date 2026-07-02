@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import {
 	Text,
 	View,
@@ -8,12 +8,15 @@ import {
 	ActivityIndicator,
 	TextInput,
 	TouchableOpacity,
+	Platform, // 🛠️ Imported Platform to handle OS-specific safe areas
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // 🚨 PASTE YOUR PRE-PAID API KEY HERE
 const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
+const STORAGE_KEY = "skylog_jumps";
 
 interface Jump {
 	jumpNumber: number;
@@ -38,16 +41,36 @@ const INITIAL_JUMPS: Jump[] = [
 ];
 
 export default function App() {
-	const [jumps, setJumps] = useState<Jump[]>(INITIAL_JUMPS);
-
-	// Navigation states: 'logbook' or 'profile'
+	const [jumps, setJumps] = useState<Jump[]>([]);
+	const [isStorageReady, setIsStorageReady] = useState(false);
 	const [activeTab, setActiveTab] = useState<"logbook" | "profile">("logbook");
-
-	// Scanner overlay states: 'idle', 'loading', or 'review'
 	const [scannerState, setScannerState] = useState<
 		"idle" | "loading" | "review"
 	>("idle");
 	const [scannedJumps, setScannedJumps] = useState<Jump[]>([]);
+
+	// Load persisted jumps on first mount
+	useEffect(() => {
+		AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
+			if (raw) {
+				try {
+					setJumps(JSON.parse(raw));
+				} catch {
+					setJumps(INITIAL_JUMPS);
+				}
+			} else {
+				setJumps(INITIAL_JUMPS);
+			}
+			setIsStorageReady(true);
+		});
+	}, []);
+
+	// Persist every time jumps change (skip the initial empty state)
+	useEffect(() => {
+		if (isStorageReady) {
+			AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(jumps));
+		}
+	}, [jumps, isStorageReady]);
 
 	// --- CORE ENGINE (GEMINI INTEGRATION) ---
 	const uriToGenerativePart = async (uri: string) => {
@@ -66,17 +89,42 @@ export default function App() {
 		);
 	};
 
-	const handleScanPage = async () => {
-		if (GEMINI_API_KEY.includes("YOUR_NEW_GEMINI_API_KEY")) {
-			Alert.alert(
-				"Config Error",
-				"Please update your API key at the top of App.tsx.",
-			);
-			return;
-		}
+	const processImages = async (uris: string[]) => {
+		try {
+			setScannerState("loading");
 
-		const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
-		if (permissionResult.granted === false) {
+			const ai = new GoogleGenerativeAI(GEMINI_API_KEY);
+			const model = ai.getGenerativeModel({
+				model: "gemini-2.5-flash",
+				generationConfig: { responseMimeType: "application/json" },
+			});
+
+			const promptSistema = `
+          You are a computer vision system applied to international skydiving logbooks. Extract logs into a JSON array matching exactly this structure:
+          [{"jumpNumber": (int), "date": "DD/MM/YYYY", "local": (string), "aircraft": (string), "altitudeExitFeet": (int), "freefallTimeSeconds": (int), "instructorNotes": (string)}]
+        `;
+
+			const allJumps: Jump[] = [];
+			for (const uri of uris) {
+				const imagePart = await uriToGenerativePart(uri);
+				const apiResult = await model.generateContent([promptSistema, imagePart]);
+				const parsed = JSON.parse(apiResult.response.text());
+				const pageJumps: Jump[] = Array.isArray(parsed) ? parsed : [parsed];
+				allJumps.push(...pageJumps);
+			}
+
+			setScannedJumps(allJumps);
+			setScannerState("review");
+		} catch (error) {
+			console.error(error);
+			setScannerState("idle");
+			Alert.alert("Extraction Failed", "Could not process logbook page image.");
+		}
+	};
+
+	const handleScanWithCamera = async () => {
+		const permission = await ImagePicker.requestCameraPermissionsAsync();
+		if (!permission.granted) {
 			Alert.alert(
 				"Permission Required",
 				"Camera access is needed to scan pages.",
@@ -90,52 +138,54 @@ export default function App() {
 			quality: 0.7,
 		});
 
-		if (!result.canceled && result.assets && result.assets.length > 0) {
-			const photoUri = result.assets[0].uri;
-
-			try {
-				setScannerState("loading");
-
-				const ai = new GoogleGenerativeAI(GEMINI_API_KEY);
-				const model = ai.getGenerativeModel({
-					model: "gemini-2.5-flash",
-					generationConfig: { responseMimeType: "application/json" },
-				});
-
-				const imagePart = await uriToGenerativePart(photoUri);
-				const currentYear = new Date().getFullYear();
-
-				const promptSistema = `
-          You are a computer vision system applied to international skydiving logbooks. Extract logs into a JSON array matching exactly this structure:
-          [{"jumpNumber": (int), "date": "DD/MM/YYYY", "local": (string), "aircraft": (string), "altitudeExitFeet": (int), "freefallTimeSeconds": (int), "instructorNotes": (string)}]
-        `;
-
-				const apiResult = await model.generateContent([
-					promptSistema,
-					imagePart,
-				]);
-				const responseText = apiResult.response.text();
-
-				const parsedJumps = JSON.parse(responseText);
-				setScannedJumps(
-					Array.isArray(parsedJumps) ? parsedJumps : [parsedJumps],
-				);
-				setScannerState("review");
-			} catch (error) {
-				console.error(error);
-				setScannerState("idle");
-				Alert.alert(
-					"Extraction Failed",
-					"Could not process logbook page image.",
-				);
-			}
+		if (!result.canceled && result.assets?.length > 0) {
+			await processImages([result.assets[0].uri]);
 		}
+	};
+
+	const handleScanFromGallery = async () => {
+		const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+		if (!permission.granted) {
+			Alert.alert(
+				"Permission Required",
+				"Gallery access is needed to pick a page.",
+			);
+			return;
+		}
+
+		const result = await ImagePicker.launchImageLibraryAsync({
+			mediaTypes: ["images"],
+			allowsEditing: false,
+			allowsMultipleSelection: true,
+			selectionLimit: 5,
+			quality: 0.7,
+		});
+
+		if (!result.canceled && result.assets?.length > 0) {
+			await processImages(result.assets.map((a) => a.uri));
+		}
+	};
+
+	const handleScanPage = () => {
+		if (!GEMINI_API_KEY || GEMINI_API_KEY.includes("YOUR_NEW_GEMINI_API_KEY")) {
+			Alert.alert(
+				"Config Error",
+				"Please update your API key at the top of App.tsx.",
+			);
+			return;
+		}
+
+		Alert.alert("Add Logbook Page", "Choose image source", [
+			{ text: "Take Photo", onPress: handleScanWithCamera },
+			{ text: "Choose from Gallery", onPress: handleScanFromGallery },
+			{ text: "Cancel", style: "cancel" },
+		]);
 	};
 
 	const handleSaveReviewedJumps = () => {
 		setJumps([...jumps, ...scannedJumps]);
 		setScannerState("idle");
-		setActiveTab("logbook"); // Auto-route back to history list
+		setActiveTab("logbook");
 		Alert.alert("Success", "Logs committed to memory!");
 	};
 
@@ -159,7 +209,14 @@ export default function App() {
 
 	// --- RENDER FLOW CONTROLLER ---
 
-	// 1. Loading Overlay Screen
+	if (!isStorageReady) {
+		return (
+			<View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fff" }}>
+				<ActivityIndicator size="large" color="blue" />
+			</View>
+		);
+	}
+
 	if (scannerState === "loading") {
 		return (
 			<View
@@ -178,7 +235,6 @@ export default function App() {
 		);
 	}
 
-	// 2. Review Workspace Overlay Screen
 	if (scannerState === "review") {
 		return (
 			<View
@@ -321,17 +377,14 @@ export default function App() {
 		);
 	}
 
-	// GLOBAL MATH
 	const totalJumps = jumps.length;
 	const totalFreefallTime = jumps.reduce(
 		(acc, j) => acc + j.freefallTimeSeconds,
 		0,
 	);
 
-	// 3. Normal App Workspace (Tabs Architecture)
 	return (
 		<View style={{ flex: 1, backgroundColor: "#f0f2f5" }}>
-			{/* GLOBAL APPLICATION HEADER */}
 			<View
 				style={{
 					paddingTop: 50,
@@ -345,11 +398,9 @@ export default function App() {
 				<Text style={{ fontSize: 22, fontWeight: "bold" }}>SkyLog AI</Text>
 			</View>
 
-			{/* DYNAMIC TAB SCREEN INJECTION */}
 			<ScrollView style={{ flex: 1, paddingHorizontal: 20, paddingTop: 15 }}>
 				{activeTab === "logbook" ? (
-					/* TAB 1: LOGBOOK VIEW */
-					<View style={{ paddingBottom: 100 }}>
+					<View style={{ paddingBottom: 120 }}>
 						<View
 							style={{
 								padding: 15,
@@ -422,8 +473,7 @@ export default function App() {
 						))}
 					</View>
 				) : (
-					/* TAB 2: PROFILE ANALYTICS VIEW */
-					<View style={{ paddingBottom: 100 }}>
+					<View style={{ paddingBottom: 120 }}>
 						<Text
 							style={{ fontSize: 20, fontWeight: "bold", marginBottom: 15 }}
 						>
@@ -450,9 +500,7 @@ export default function App() {
 									{totalJumps}
 								</Text>
 							</View>
-
 							<View style={{ height: 1, backgroundColor: "#eee" }} />
-
 							<View>
 								<Text
 									style={{ color: "#666", fontSize: 12, fontWeight: "bold" }}
@@ -464,9 +512,7 @@ export default function App() {
 									s
 								</Text>
 							</View>
-
 							<View style={{ height: 1, backgroundColor: "#eee" }} />
-
 							<View>
 								<Text
 									style={{ color: "#666", fontSize: 12, fontWeight: "bold" }}
@@ -489,24 +535,26 @@ export default function App() {
 				)}
 			</ScrollView>
 
-			{/* TAB NAVIGATION MENUBAR FOOTER */}
+			{/* 🛠️ TAB BAR UPDATED WITH NATIVE ANDROID OVERLAY DEFENSE */}
 			<View
 				style={{
 					position: "absolute",
 					bottom: 0,
 					left: 0,
 					right: 0,
-					height: 65,
 					backgroundColor: "#fff",
 					borderTopWidth: 1,
 					borderTopColor: "#ddd",
 					flexDirection: "row",
 					justifyContent: "space-around",
 					alignItems: "center",
+					// If Android, we set a taller bar with bottom padding to push the text above hardware navigation
+					height: Platform.OS === "android" ? 80 : 65,
+					paddingBottom: Platform.OS === "android" ? 15 : 0,
 				}}
 			>
 				<TouchableOpacity
-					style={{ alignItems: "center", flex: 1 }}
+					style={{ alignItems: "center", flex: 1, paddingVertical: 10 }}
 					onPress={() => setActiveTab("logbook")}
 				>
 					<Text
@@ -521,7 +569,7 @@ export default function App() {
 				</TouchableOpacity>
 
 				<TouchableOpacity
-					style={{ alignItems: "center", flex: 1 }}
+					style={{ alignItems: "center", flex: 1, paddingVertical: 10 }}
 					onPress={() => setActiveTab("profile")}
 				>
 					<Text
