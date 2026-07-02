@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import type { Jump } from "../types/jump";
 import { extractJumpsFromImages, isApiKeyConfigured } from "../services/gemini";
+import { hapticError, hapticLight, hapticSuccess } from "../services/haptics";
 import { pickFromCamera, pickFromGallery } from "../services/imagePicker";
 
 export type ScannerState = "idle" | "loading" | "review";
@@ -15,16 +16,19 @@ export function useScanner(onConfirm: (jumps: Jump[]) => void) {
 		try {
 			const jumps = await extractJumpsFromImages(uris);
 			setScannedJumps(jumps);
+			hapticSuccess();
 			setScannerState("review");
 		} catch (error) {
 			console.error(error);
 			setScannerState("idle");
+			hapticError();
 			Alert.alert("Extraction Failed", "Could not process logbook page image.");
 		}
 	};
 
 	const startScan = () => {
 		if (!isApiKeyConfigured()) {
+			hapticError();
 			Alert.alert(
 				"Config Error",
 				"EXPO_PUBLIC_GEMINI_API_KEY is missing or invalid.",
@@ -34,8 +38,10 @@ export function useScanner(onConfirm: (jumps: Jump[]) => void) {
 		Alert.alert("Add Logbook Page", "Choose image source", [
 			{
 				text: "Take Photo",
-				onPress: () =>
-					pickFromCamera().then((uris) => uris && processUris(uris)),
+				onPress: () => {
+					hapticLight();
+					pickFromCamera().then((uris) => uris && processUris(uris));
+				},
 			},
 			{
 				text: "Choose from Gallery",
@@ -64,6 +70,7 @@ export function useScanner(onConfirm: (jumps: Jump[]) => void) {
 
 	const confirmScan = () => {
 		onConfirm(scannedJumps);
+		hapticSuccess();
 		setScannerState("idle");
 	};
 

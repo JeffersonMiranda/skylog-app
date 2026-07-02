@@ -1,54 +1,33 @@
-import { View, Text, Button, ScrollView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { Jump } from "../types/jump";
-import { JumpCard } from "../components/JumpCard";
+import { layout } from "../constants/layout";
+import { FocusCardStack } from "../components/FocusCardStack";
+import { ScreenContainer } from "../components/primitives/ScreenContainer";
+import { TextBody } from "../components/primitives/TextBody";
+import { TextDisplay } from "../components/primitives/TextDisplay";
 
 interface Props {
 	jumps: Jump[];
-	onScanPress: () => void;
 }
 
-export function LogbookScreen({ jumps, onScanPress }: Props) {
-	const totalFreefallTime = jumps.reduce(
-		(acc, j) => acc + j.freefallTimeSeconds,
-		0,
-	);
-
+export function LogbookScreen({ jumps }: Props) {
 	return (
-		<ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-			<View style={styles.summary}>
-				<Text style={styles.summaryLabel}>CURRENT PAGE SUMMARY:</Text>
-				<Text style={styles.summaryRow}>Jumps Processed: {jumps.length}</Text>
-				<Text style={styles.summaryRow}>
-					Accumulated Freefall: {totalFreefallTime}s
-				</Text>
+		<ScreenContainer scrollable contentContainerStyle={styles.content}>
+			<View style={styles.header}>
+				<TextBody variant="muted">Total Jumps</TextBody>
+				<TextDisplay variant="huge">{jumps.length}</TextDisplay>
 			</View>
 
-			<Button title="📸 SCAN LOGBOOK PAGE" color="blue" onPress={onScanPress} />
-
-			<Text style={styles.feedTitle}>Logs Feed:</Text>
-
-			{jumps.map((jump) => (
-				<JumpCard key={jump.jumpNumber} jump={jump} />
-			))}
-		</ScrollView>
+			<FocusCardStack jumps={jumps} />
+		</ScreenContainer>
 	);
 }
 
 const styles = StyleSheet.create({
-	scroll: { flex: 1, paddingHorizontal: 20, paddingTop: 15 },
-	content: { paddingBottom: 120 },
-	summary: {
-		padding: 15,
-		backgroundColor: "#fff",
-		borderRadius: 8,
-		marginBottom: 20,
+	content: {
+		paddingHorizontal: 20,
+		paddingTop: 15,
+		paddingBottom: layout.contentBottomInset,
 	},
-	summaryLabel: { fontWeight: "bold", color: "#666" },
-	summaryRow: { fontSize: 16, marginTop: 5 },
-	feedTitle: {
-		fontSize: 18,
-		fontWeight: "bold",
-		marginTop: 25,
-		marginBottom: 10,
-	},
+	header: { marginBottom: 24, alignItems: "center" },
 });

@@ -1,6 +1,13 @@
-import { View, Text, Button, ScrollView, StyleSheet } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import type { Jump } from "../types/jump";
-import { JumpEditForm } from "../components/JumpEditForm";
+import { layout } from "../constants/layout";
+import { FocusReviewCard } from "../components/FocusReviewCard";
+import { Button } from "../components/primitives/Button";
+import { ScreenContainer } from "../components/primitives/ScreenContainer";
+import { TextBody } from "../components/primitives/TextBody";
+import { TextHeading } from "../components/primitives/TextHeading";
+import { hapticSuccess } from "../services/haptics";
 
 interface Props {
 	jumps: Jump[];
@@ -15,39 +22,63 @@ export function ReviewScreen({
 	onConfirm,
 	onCancel,
 }: Props) {
+	const [currentIndex, setCurrentIndex] = useState(0);
+	const isLast = currentIndex === jumps.length - 1;
+
+	const handlePrimary = () => {
+		if (isLast) {
+			onConfirm();
+		} else {
+			hapticSuccess();
+			setCurrentIndex((i) => i + 1);
+		}
+	};
+
+	if (jumps.length === 0) {
+		return (
+			<ScreenContainer>
+				<View style={styles.inner}>
+					<TextHeading variant="h1">Review Extracted Data</TextHeading>
+					<TextBody variant="muted">No jumps to review.</TextBody>
+					<Button title="Cancel" variant="destructive" onPress={onCancel} />
+				</View>
+			</ScreenContainer>
+		);
+	}
+
 	return (
-		<View style={styles.container}>
-			<Text style={styles.title}>Review Extracted Data</Text>
-			<Text style={styles.subtitle}>Edit logs before finalizing storage.</Text>
+		<ScreenContainer scrollable contentContainerStyle={styles.scrollContent}>
+			<View style={styles.inner}>
+				<TextHeading variant="h1" style={styles.title}>
+					Review Extracted Data
+				</TextHeading>
+				<TextBody variant="muted" style={styles.progress}>
+					Jump {currentIndex + 1} of {jumps.length}
+				</TextBody>
 
-			<ScrollView style={styles.scroll}>
-				{jumps.map((jump, index) => (
-					<JumpEditForm
-						key={`${jump.jumpNumber}-${index}`}
-						jump={jump}
-						index={index}
-						onChangeField={onChangeField}
+				<FocusReviewCard
+					jump={jumps[currentIndex]}
+					index={currentIndex}
+					onChangeField={onChangeField}
+				/>
+
+				<View style={styles.actions}>
+					<Button
+						title={isLast ? "SAVE TO LOGBOOK" : "CHECK"}
+						variant="primary"
+						onPress={handlePrimary}
 					/>
-				))}
-			</ScrollView>
-
-			<View style={styles.actions}>
-				<Button title="SAVE TO LOGBOOK" color="green" onPress={onConfirm} />
-				<Button title="Cancel" color="red" onPress={onCancel} />
+					<Button title="Cancel" variant="destructive" onPress={onCancel} />
+				</View>
 			</View>
-		</View>
+		</ScreenContainer>
 	);
 }
 
 const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		paddingTop: 50,
-		paddingHorizontal: 20,
-		backgroundColor: "#fff",
-	},
-	title: { fontSize: 22, fontWeight: "bold", color: "green" },
-	subtitle: { color: "#555", marginBottom: 15 },
-	scroll: { flex: 1, marginBottom: 20 },
-	actions: { gap: 10, marginBottom: 30 },
+	scrollContent: { paddingBottom: layout.contentBottomInset },
+	inner: { flex: 1, paddingHorizontal: 20, paddingTop: 10 },
+	title: { marginBottom: 4 },
+	progress: { marginBottom: 16 },
+	actions: { gap: 10, marginTop: 20, marginBottom: 30 },
 });

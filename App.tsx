@@ -1,16 +1,44 @@
-import { useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import {
+	Inter_400Regular,
+	Inter_600SemiBold,
+	Inter_700Bold,
+	Inter_900Black,
+	useFonts,
+} from "@expo-google-fonts/inter";
+import { useState, type ReactNode } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ThemeProvider } from "./src/context/ThemeProvider";
 import { useJumps } from "./src/hooks/useJumps";
 import { useScanner } from "./src/hooks/useScanner";
+import { useTheme } from "./src/hooks/useTheme";
+import { useThemedStyles } from "./src/hooks/useThemedStyles";
+import { FloatingNavbar, type Tab } from "./src/components/FloatingNavbar";
 import { LoadingScreen } from "./src/components/LoadingScreen";
-import { TabBar, type Tab } from "./src/components/TabBar";
 import { LogbookScreen } from "./src/screens/LogbookScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { ReviewScreen } from "./src/screens/ReviewScreen";
+import { TextHeading } from "./src/components/primitives/TextHeading";
+import type { ColorPalette } from "./src/constants/colors";
+import { darkColors } from "./src/constants/colors";
 
-export default function App() {
+const createStyles = (colors: ColorPalette) =>
+	StyleSheet.create({
+		root: { flex: 1, backgroundColor: colors.backgroundPrimary },
+		header: {
+			paddingTop: 50,
+			paddingBottom: 12,
+			paddingHorizontal: 20,
+			alignItems: "center",
+		},
+	});
+
+function AppContent() {
 	const { jumps, isReady, appendJumps } = useJumps();
 	const [activeTab, setActiveTab] = useState<Tab>("logbook");
+	const { isDark } = useTheme();
+	const styles = useThemedStyles(createStyles);
 
 	const {
 		scannerState,
@@ -24,46 +52,96 @@ export default function App() {
 		setActiveTab("logbook");
 	});
 
-	if (!isReady) return <LoadingScreen />;
-	if (scannerState === "loading")
-		return <LoadingScreen message="Parsing via Gemini 2.5 Flash..." />;
+	if (!isReady) {
+		return (
+			<>
+				<StatusBar style={isDark ? "light" : "dark"} />
+				<LoadingScreen />
+			</>
+		);
+	}
+	if (scannerState === "loading") {
+		return (
+			<>
+				<StatusBar style={isDark ? "light" : "dark"} />
+				<LoadingScreen message="Parsing via Gemini 2.5 Flash..." />
+			</>
+		);
+	}
 	if (scannerState === "review") {
 		return (
-			<ReviewScreen
-				jumps={scannedJumps}
-				onChangeField={updateField}
-				onConfirm={confirmScan}
-				onCancel={cancelScan}
-			/>
+			<>
+				<StatusBar style={isDark ? "light" : "dark"} />
+				<ReviewScreen
+					jumps={scannedJumps}
+					onChangeField={updateField}
+					onConfirm={confirmScan}
+					onCancel={cancelScan}
+				/>
+			</>
 		);
 	}
 
 	return (
-		<View style={styles.root}>
-			<View style={styles.header}>
-				<Text style={styles.headerTitle}>SkyLog AI</Text>
+		<>
+			<StatusBar style={isDark ? "light" : "dark"} />
+			<View style={styles.root}>
+				<View style={styles.header}>
+					<TextHeading variant="h1">SkyLog AI</TextHeading>
+				</View>
+
+				{activeTab === "logbook" ? (
+					<LogbookScreen jumps={jumps} />
+				) : (
+					<ProfileScreen jumps={jumps} />
+				)}
+
+				<FloatingNavbar
+					activeTab={activeTab}
+					onChangeTab={setActiveTab}
+					onScanPress={startScan}
+				/>
 			</View>
-
-			{activeTab === "logbook" ? (
-				<LogbookScreen jumps={jumps} onScanPress={startScan} />
-			) : (
-				<ProfileScreen jumps={jumps} />
-			)}
-
-			<TabBar activeTab={activeTab} onChangeTab={setActiveTab} />
-		</View>
+		</>
 	);
 }
 
-const styles = StyleSheet.create({
-	root: { flex: 1, backgroundColor: "#f0f2f5" },
-	header: {
-		paddingTop: 50,
-		paddingBottom: 15,
-		paddingHorizontal: 20,
-		backgroundColor: "#fff",
-		borderBottomWidth: 1,
-		borderBottomColor: "#ddd",
+function FontBootstrap({ children }: { children: ReactNode }) {
+	const [fontsLoaded] = useFonts({
+		Inter_400Regular,
+		Inter_600SemiBold,
+		Inter_700Bold,
+		Inter_900Black,
+	});
+
+	if (!fontsLoaded) {
+		return (
+			<View style={bootstrapStyles.container}>
+				<ActivityIndicator size="large" color={darkColors.actionPrimary} />
+			</View>
+		);
+	}
+
+	return <>{children}</>;
+}
+
+const bootstrapStyles = StyleSheet.create({
+	container: {
+		flex: 1,
+		justifyContent: "center",
+		alignItems: "center",
+		backgroundColor: darkColors.backgroundPrimary,
 	},
-	headerTitle: { fontSize: 22, fontWeight: "bold" },
 });
+
+export default function App() {
+	return (
+		<SafeAreaProvider>
+			<FontBootstrap>
+				<ThemeProvider>
+					<AppContent />
+				</ThemeProvider>
+			</FontBootstrap>
+		</SafeAreaProvider>
+	);
+}
