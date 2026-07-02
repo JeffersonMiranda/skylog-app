@@ -1,0 +1,40 @@
+# SkyLog AI - Cursor System Rules (Design System Edition)
+
+[General Context]
+Project_Name = "SkyLog AI"
+Language_Conversation = "Portuguese (Brazil)"
+Language_Code = "English (Strict)"
+Platform = "React Native (Expo SDK 54)"
+Tech_Stack = "TypeScript, AsyncStorage, Expo Image Picker, Expo Haptics, Google Gen AI SDK"
+
+[Coding Guidelines]
+- All variables, functions, components, interfaces, styles, and comments inside the code MUST be written in English.
+- Component Design: Create atomic, reusable UI components inside `src/components/`.
+- Layout Structure: Isolate screens inside `src/screens/` and core logic inside `src/services/` or `src/hooks/`.
+- Performance: Enforce ImagePicker quality config at 0.7 to handle client-side compression.
+- Safety: Ensure Platform-specific UI overrides (like Android bottom bar padding) are never dropped.
+
+[Design System Tokens - Stratosphere Blue]
+- Main Background (Space Deep)    = "#0A0E17"
+- Card/Surface Background (Midnight) = "#131A26"
+- Subtle Borders (Sky Border)     = "#202B3E"
+- Text Primary (Pure White)       = "#FFFFFF"
+- Text Secondary (Cloud Gray)     = "#8A99AD"
+- Action/Success Accent (Cyan Neon) = "#00E5FF"
+- Warning/Destructive (Coral Red)   = "#FF5252"
+
+[Component Naming & Architecture Specifications]
+- ScreenContainer: Root layout wrapper. Variations: [Default (Fixed Background), Scrollable (Embedded ScrollView)]. Must use Background "#0A0E17".
+- Card: Content block wrapper. Variations: [Standard (Fixed styling), Pressable (Includes touch feedback opacity/scale)].
+- TextHeading: Text blocks for headers. Variations: [H1 (fontSize: 24, Bold, #FFFFFF), H2 (fontSize: 18, SemiBold, #FFFFFF)].
+- TextDisplay: Massive numerical metrics. Variations: [Huge (fontSize: 36, Heavy, #00E5FF), Metric (fontSize: 16, Bold, #FFFFFF)].
+- TextBody: Contextual descriptions. Variations: [Regular (#FFFFFF), Muted (#8A99AD), Italic (fontSize: 13, Italic, #8A99AD, for instructor notes)].
+- Button: Interaction triggers. Variations: [Primary (Background #00E5FF, Text dark), Secondary (Border #202B3E, Text #FFFFFF), Destructive (Background #FF5252)].
+- InputField: Review form inputs. Variations: [Default (Border #202B3E), Active/Focused (Border shifts to #00E5FF), Multiline (Fixed height for notes)].
+- StatusBadge: Labeling stamps. Variations: [Verified (Light green tint, Cyan text), Unverified (Light red tint, Coral text)].
+- LoadingOverlay: Machine vision blocking view. FullPage overlay using Space Deep background and Cyan Neon ActivityIndicator.
+
+[Interactivity & Haptics]
+- Trigger `Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)` on button presses (e.g., initiating camera scan).
+- Trigger `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)` when Gemini finishes data parsing or when data is successfully committed to storage.
+- Trigger `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)` on processing failures.
