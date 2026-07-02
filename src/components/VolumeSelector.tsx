@@ -1,9 +1,11 @@
+import { Layers } from "lucide-react-native";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import type { Volume } from "../utils/volumes";
 import type { ColorPalette } from "../constants/colors";
 import { fonts } from "../constants/typography";
+import { useTheme } from "../hooks/useTheme";
 import { useThemedStyles } from "../hooks/useThemedStyles";
 import { hapticLight } from "../services/haptics";
+import type { Volume } from "../utils/volumes";
 
 interface Props {
 	volumes: Volume[];
@@ -15,7 +17,10 @@ const createStyles = (colors: ColorPalette) =>
 	StyleSheet.create({
 		container: { marginBottom: 16 },
 		pill: {
-			paddingHorizontal: 16,
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 6,
+			paddingHorizontal: 14,
 			paddingVertical: 10,
 			borderRadius: 20,
 			borderWidth: 1,
@@ -39,6 +44,7 @@ const createStyles = (colors: ColorPalette) =>
 	});
 
 export function VolumeSelector({ volumes, activeVolumeId, onSelect }: Props) {
+	const { colors } = useTheme();
 	const styles = useThemedStyles(createStyles);
 
 	return (
@@ -50,6 +56,9 @@ export function VolumeSelector({ volumes, activeVolumeId, onSelect }: Props) {
 			>
 				{volumes.map((volume) => {
 					const isActive = volume.id === activeVolumeId;
+					const iconColor = isActive
+						? colors.actionPrimary
+						: colors.textSecondary;
 					return (
 						<Pressable
 							key={volume.id}
@@ -59,6 +68,7 @@ export function VolumeSelector({ volumes, activeVolumeId, onSelect }: Props) {
 								onSelect(volume.id);
 							}}
 						>
+							<Layers size={14} color={iconColor} strokeWidth={2} />
 							<Text style={[styles.label, isActive && styles.labelActive]}>
 								{volume.label}
 							</Text>

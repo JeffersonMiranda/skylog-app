@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react-native";
 import {
-	Animated,
 	LayoutAnimation,
 	Platform,
 	Pressable,
@@ -8,12 +7,13 @@ import {
 	UIManager,
 	View,
 } from "react-native";
-import type { JumpGroup } from "../utils/groupJumps";
-import type { Jump } from "../types/jump";
 import type { ColorPalette } from "../constants/colors";
 import { fonts } from "../constants/typography";
+import { useTheme } from "../hooks/useTheme";
 import { useThemedStyles } from "../hooks/useThemedStyles";
 import { hapticLight } from "../services/haptics";
+import type { Jump } from "../types/jump";
+import type { JumpGroup } from "../utils/groupJumps";
 import { CompactJumpRow } from "./CompactJumpRow";
 import { TextBody } from "./primitives/TextBody";
 
@@ -49,8 +49,7 @@ const createStyles = (colors: ColorPalette) =>
 			paddingVertical: 14,
 			backgroundColor: colors.backgroundCard,
 		},
-		title: { fontFamily: fonts.bold, flex: 1 },
-		chevron: { color: colors.textSecondary, fontSize: 12 },
+		title: { fontFamily: fonts.bold, flex: 1, paddingRight: 8 },
 		body: { overflow: "hidden" },
 	});
 
@@ -60,21 +59,8 @@ export function CollapsibleJumpGroup({
 	onToggle,
 	onJumpPress,
 }: Props) {
+	const { colors } = useTheme();
 	const styles = useThemedStyles(createStyles);
-	const rotate = useRef(new Animated.Value(expanded ? 1 : 0)).current;
-
-	useEffect(() => {
-		Animated.timing(rotate, {
-			toValue: expanded ? 1 : 0,
-			duration: 200,
-			useNativeDriver: true,
-		}).start();
-	}, [expanded, rotate]);
-
-	const chevronRotate = rotate.interpolate({
-		inputRange: [0, 1],
-		outputRange: ["0deg", "90deg"],
-	});
 
 	const handleToggle = () => {
 		LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -82,17 +68,15 @@ export function CollapsibleJumpGroup({
 		onToggle();
 	};
 
+	const ChevronIcon = expanded ? ChevronUp : ChevronDown;
+
 	return (
 		<View style={styles.container}>
 			<Pressable style={styles.header} onPress={handleToggle}>
 				<TextBody variant="regular" style={styles.title}>
 					{group.title}
 				</TextBody>
-				<Animated.Text
-					style={[styles.chevron, { transform: [{ rotate: chevronRotate }] }]}
-				>
-					▸
-				</Animated.Text>
+				<ChevronIcon size={20} color={colors.textSecondary} strokeWidth={2} />
 			</Pressable>
 
 			{expanded && (

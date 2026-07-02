@@ -1,9 +1,10 @@
 import { BlurView } from "expo-blur";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { BookOpen, Camera, User } from "lucide-react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ColorPalette } from "../constants/colors";
 import { layout } from "../constants/layout";
-import { fonts } from "../constants/typography";
+import { useTheme } from "../hooks/useTheme";
 import { useThemedStyles } from "../hooks/useThemedStyles";
 import { hapticLight } from "../services/haptics";
 
@@ -24,36 +25,43 @@ const createStyles = (colors: ColorPalette) =>
 			alignItems: "center",
 		},
 		pill: {
-			width: "88%",
-			maxWidth: 340,
+			width: "82%",
+			maxWidth: 320,
 			height: layout.navbarHeight,
 			borderRadius: 32,
 			overflow: "hidden",
 			borderWidth: 1,
 			borderColor: colors.borderSubtle,
+			backgroundColor: colors.backgroundCard,
 			flexDirection: "row",
 			alignItems: "center",
 			justifyContent: "space-between",
-			paddingHorizontal: 20,
+			paddingHorizontal: 28,
 			...Platform.select({
 				ios: {
 					shadowColor: "#000",
-					shadowOffset: { width: 0, height: 8 },
-					shadowOpacity: 0.25,
-					shadowRadius: 16,
+					shadowOffset: { width: 0, height: 6 },
+					shadowOpacity: 0.2,
+					shadowRadius: 12,
 				},
-				android: { elevation: 12 },
+				android: { elevation: 10 },
 			}),
 		},
 		fallbackBg: {
 			...StyleSheet.absoluteFillObject,
 			backgroundColor: colors.backgroundCard,
-			opacity: 0.85,
+			opacity: 0.92,
 		},
-		tab: { flex: 1, alignItems: "center" },
-		tabLabel: { fontSize: 13, fontFamily: fonts.semiBold },
-		tabActive: { color: colors.actionPrimary },
-		tabInactive: { color: colors.textSecondary },
+		tab: {
+			alignItems: "center",
+			justifyContent: "center",
+			padding: 8,
+		},
+		fabWrapper: {
+			position: "absolute",
+			top: -layout.scanFabSize / 2 + 4,
+			alignSelf: "center",
+		},
 		fab: {
 			width: layout.scanFabSize,
 			height: layout.scanFabSize,
@@ -61,26 +69,27 @@ const createStyles = (colors: ColorPalette) =>
 			backgroundColor: colors.actionPrimary,
 			alignItems: "center",
 			justifyContent: "center",
-			marginHorizontal: 8,
+			borderWidth: 3,
+			borderColor: colors.backgroundPrimary,
 			...Platform.select({
 				ios: {
 					shadowColor: colors.actionPrimary,
 					shadowOffset: { width: 0, height: 4 },
-					shadowOpacity: 0.4,
-					shadowRadius: 8,
+					shadowOpacity: 0.45,
+					shadowRadius: 10,
 				},
-				android: { elevation: 8 },
+				android: { elevation: 12 },
 			}),
-		},
-		fabLabel: {
-			fontSize: 11,
-			fontFamily: fonts.bold,
-			color: colors.textOnPrimary,
 		},
 	});
 
-export function FloatingNavbar({ activeTab, onChangeTab, onScanPress }: Props) {
+export function FloatingNavigationBar({
+	activeTab,
+	onChangeTab,
+	onScanPress,
+}: Props) {
 	const insets = useSafeAreaInsets();
+	const { colors } = useTheme();
 	const styles = useThemedStyles(createStyles);
 
 	const handleScan = () => {
@@ -88,40 +97,38 @@ export function FloatingNavbar({ activeTab, onChangeTab, onScanPress }: Props) {
 		onScanPress();
 	};
 
+	const logbookColor =
+		activeTab === "logbook" ? colors.actionPrimary : colors.textSecondary;
+	const profileColor =
+		activeTab === "profile" ? colors.actionPrimary : colors.textSecondary;
+
 	return (
 		<View
 			style={[styles.wrapper, { bottom: layout.navbarBottom + insets.bottom }]}
 		>
+			<View style={styles.fabWrapper}>
+				<Pressable style={styles.fab} onPress={handleScan}>
+					<Camera size={24} color={colors.textOnPrimary} strokeWidth={2.5} />
+				</Pressable>
+			</View>
+
 			<View style={styles.pill}>
-				<BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
+				<BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
 				<View style={styles.fallbackBg} pointerEvents="none" />
 
 				<Pressable style={styles.tab} onPress={() => onChangeTab("logbook")}>
-					<Text
-						style={[
-							styles.tabLabel,
-							activeTab === "logbook" ? styles.tabActive : styles.tabInactive,
-						]}
-					>
-						Logbook
-					</Text>
+					<BookOpen size={24} color={logbookColor} strokeWidth={2} />
 				</Pressable>
 
-				<Pressable style={styles.fab} onPress={handleScan}>
-					<Text style={styles.fabLabel}>SCAN</Text>
-				</Pressable>
+				<View style={{ width: layout.scanFabSize }} />
 
 				<Pressable style={styles.tab} onPress={() => onChangeTab("profile")}>
-					<Text
-						style={[
-							styles.tabLabel,
-							activeTab === "profile" ? styles.tabActive : styles.tabInactive,
-						]}
-					>
-						Profile
-					</Text>
+					<User size={24} color={profileColor} strokeWidth={2} />
 				</Pressable>
 			</View>
 		</View>
 	);
 }
+
+// Backward-compatible export
+export { FloatingNavigationBar as FloatingNavbar };

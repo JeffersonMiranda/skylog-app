@@ -5,23 +5,26 @@ import {
 	Inter_900Black,
 	useFonts,
 } from "@expo-google-fonts/inter";
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { type ReactNode, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import {
+	FloatingNavigationBar,
+	type Tab,
+} from "./src/components/FloatingNavigationBar";
+import { LoadingScreen } from "./src/components/LoadingScreen";
+import { TextHeading } from "./src/components/primitives/TextHeading";
+import type { ColorPalette } from "./src/constants/colors";
+import { darkColors } from "./src/constants/colors";
 import { ThemeProvider } from "./src/context/ThemeProvider";
 import { useJumps } from "./src/hooks/useJumps";
 import { useScanner } from "./src/hooks/useScanner";
 import { useTheme } from "./src/hooks/useTheme";
 import { useThemedStyles } from "./src/hooks/useThemedStyles";
-import { FloatingNavbar, type Tab } from "./src/components/FloatingNavbar";
-import { LoadingScreen } from "./src/components/LoadingScreen";
 import { LogbookScreen } from "./src/screens/LogbookScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { ReviewScreen } from "./src/screens/ReviewScreen";
-import { TextHeading } from "./src/components/primitives/TextHeading";
-import type { ColorPalette } from "./src/constants/colors";
-import { darkColors } from "./src/constants/colors";
 
 const createStyles = (colors: ColorPalette) =>
 	StyleSheet.create({
@@ -96,7 +99,7 @@ function AppContent() {
 					<ProfileScreen jumps={jumps} />
 				)}
 
-				<FloatingNavbar
+				<FloatingNavigationBar
 					activeTab={activeTab}
 					onChangeTab={setActiveTab}
 					onScanPress={startScan}
