@@ -12,7 +12,7 @@ import * as ImagePicker from "expo-image-picker";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // 🚨 PASTE YOUR RECENTLY CREATED PRE-PAID API KEY HERE
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 
 interface Jump {
 	jumpNumber: number;
@@ -67,7 +67,7 @@ export default function App() {
 
 	const handleScanPage = async () => {
 		// 1. Guard check for API key
-		if (GEMINI_API_KEY.includes("YOUR_NEW_GEMINI_API_KEY")) {
+		if (!GEMINI_API_KEY || GEMINI_API_KEY.includes("YOUR_NEW_GEMINI_API_KEY")) {
 			Alert.alert(
 				"Configuration Error",
 				"Please update the GEMINI_API_KEY constant at the top of App.tsx with your new pre-paid key.",
