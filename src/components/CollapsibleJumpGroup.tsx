@@ -8,7 +8,7 @@ import { useThemedStyles } from "../hooks/useThemedStyles";
 import { hapticLight } from "../services/haptics";
 import type { Jump } from "../types/jump";
 import type { JumpGroup } from "../utils/groupJumps";
-import { CompactJumpRow } from "./CompactJumpRow";
+import { LegacyCompactJumpRow } from "./LegacyCompactJumpRow";
 import { TextBody } from "./primitives/TextBody";
 
 const EXPAND_DURATION = 280;
@@ -93,7 +93,7 @@ export function CollapsibleJumpGroup({
 					}}
 				>
 					{group.jumps.map((jump) => (
-						<CompactJumpRow
+						<LegacyCompactJumpRow
 							key={jump.jumpNumber}
 							jump={jump}
 							onPress={onJumpPress}

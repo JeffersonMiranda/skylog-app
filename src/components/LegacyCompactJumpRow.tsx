@@ -28,7 +28,7 @@ const createStyles = (colors: ColorPalette) =>
 		metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
 	});
 
-export function CompactJumpRow({ jump, onPress }: Props) {
+export function LegacyCompactJumpRow({ jump, onPress }: Props) {
 	const { colors } = useTheme();
 	const styles = useThemedStyles(createStyles);
 

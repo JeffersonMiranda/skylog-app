@@ -14,9 +14,9 @@ import {
 	type Tab,
 } from "./src/components/FloatingNavigationBar";
 import { LoadingScreen } from "./src/components/LoadingScreen";
-import { ParsingSkeletonScreen } from "./src/components/ParsingSkeletonScreen";
 import { TextHeading } from "./src/components/primitives/TextHeading";
 import { TabTransition } from "./src/components/TabTransition";
+import { TacticalLoadingWorkspace } from "./src/components/TacticalLoadingWorkspace";
 import type { ColorPalette } from "./src/constants/colors";
 import { darkColors } from "./src/constants/colors";
 import { ThemeProvider } from "./src/context/ThemeProvider";
@@ -70,7 +70,7 @@ function AppContent() {
 		return (
 			<>
 				<StatusBar style={isDark ? "light" : "dark"} />
-				<ParsingSkeletonScreen message="Parsing via Gemini 2.5 Flash..." />
+				<TacticalLoadingWorkspace />
 			</>
 		);
 	}
