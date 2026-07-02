@@ -1,12 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react-native";
-import {
-	LayoutAnimation,
-	Platform,
-	Pressable,
-	StyleSheet,
-	UIManager,
-	View,
-} from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import type { ColorPalette } from "../constants/colors";
 import { fonts } from "../constants/typography";
 import { useTheme } from "../hooks/useTheme";
@@ -17,12 +11,7 @@ import type { JumpGroup } from "../utils/groupJumps";
 import { CompactJumpRow } from "./CompactJumpRow";
 import { TextBody } from "./primitives/TextBody";
 
-if (
-	Platform.OS === "android" &&
-	UIManager.setLayoutAnimationEnabledExperimental
-) {
-	UIManager.setLayoutAnimationEnabledExperimental(true);
-}
+const EXPAND_DURATION = 280;
 
 interface Props {
 	group: JumpGroup;
@@ -51,6 +40,7 @@ const createStyles = (colors: ColorPalette) =>
 		},
 		title: { fontFamily: fonts.bold, flex: 1, paddingRight: 8 },
 		body: { overflow: "hidden" },
+		bodyInner: {},
 	});
 
 export function CollapsibleJumpGroup({
@@ -61,9 +51,21 @@ export function CollapsibleJumpGroup({
 }: Props) {
 	const { colors } = useTheme();
 	const styles = useThemedStyles(createStyles);
+	const [contentHeight, setContentHeight] = useState(0);
+	const animatedHeight = useRef(new Animated.Value(0)).current;
+
+	useEffect(() => {
+		if (contentHeight === 0) return;
+
+		Animated.timing(animatedHeight, {
+			toValue: expanded ? contentHeight : 0,
+			duration: EXPAND_DURATION,
+			easing: Easing.out(Easing.cubic),
+			useNativeDriver: false,
+		}).start();
+	}, [expanded, contentHeight, animatedHeight]);
 
 	const handleToggle = () => {
-		LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 		hapticLight();
 		onToggle();
 	};
@@ -79,8 +81,17 @@ export function CollapsibleJumpGroup({
 				<ChevronIcon size={20} color={colors.textSecondary} strokeWidth={2} />
 			</Pressable>
 
-			{expanded && (
-				<View style={styles.body}>
+			<Animated.View style={[styles.body, { height: animatedHeight }]}>
+				<View
+					style={styles.bodyInner}
+					onLayout={(e) => {
+						const height = e.nativeEvent.layout.height;
+						if (height > 0 && height !== contentHeight) {
+							setContentHeight(height);
+							if (expanded) animatedHeight.setValue(height);
+						}
+					}}
+				>
 					{group.jumps.map((jump) => (
 						<CompactJumpRow
 							key={jump.jumpNumber}
@@ -89,7 +100,7 @@ export function CollapsibleJumpGroup({
 						/>
 					))}
 				</View>
-			)}
+			</Animated.View>
 		</View>
 	);
 }

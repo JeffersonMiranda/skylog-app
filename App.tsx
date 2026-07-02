@@ -14,7 +14,9 @@ import {
 	type Tab,
 } from "./src/components/FloatingNavigationBar";
 import { LoadingScreen } from "./src/components/LoadingScreen";
+import { ParsingSkeletonScreen } from "./src/components/ParsingSkeletonScreen";
 import { TextHeading } from "./src/components/primitives/TextHeading";
+import { TabTransition } from "./src/components/TabTransition";
 import type { ColorPalette } from "./src/constants/colors";
 import { darkColors } from "./src/constants/colors";
 import { ThemeProvider } from "./src/context/ThemeProvider";
@@ -35,6 +37,7 @@ const createStyles = (colors: ColorPalette) =>
 			paddingHorizontal: 20,
 			alignItems: "center",
 		},
+		content: { flex: 1 },
 	});
 
 function AppContent() {
@@ -67,7 +70,7 @@ function AppContent() {
 		return (
 			<>
 				<StatusBar style={isDark ? "light" : "dark"} />
-				<LoadingScreen message="Parsing via Gemini 2.5 Flash..." />
+				<ParsingSkeletonScreen message="Parsing via Gemini 2.5 Flash..." />
 			</>
 		);
 	}
@@ -93,11 +96,14 @@ function AppContent() {
 					<TextHeading variant="h1">SkyLog AI</TextHeading>
 				</View>
 
-				{activeTab === "logbook" ? (
-					<LogbookScreen jumps={jumps} />
-				) : (
-					<ProfileScreen jumps={jumps} />
-				)}
+				<View style={styles.content}>
+					<TabTransition tabKey="logbook" activeTab={activeTab}>
+						<LogbookScreen jumps={jumps} />
+					</TabTransition>
+					<TabTransition tabKey="profile" activeTab={activeTab}>
+						<ProfileScreen jumps={jumps} />
+					</TabTransition>
+				</View>
 
 				<FloatingNavigationBar
 					activeTab={activeTab}

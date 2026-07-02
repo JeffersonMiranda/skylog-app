@@ -1,6 +1,7 @@
 import { BlurView } from "expo-blur";
 import { BookOpen, Camera, User } from "lucide-react-native";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { useRef } from "react";
+import { Animated, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ColorPalette } from "../constants/colors";
 import { layout } from "../constants/layout";
@@ -91,6 +92,25 @@ export function FloatingNavigationBar({
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
 	const styles = useThemedStyles(createStyles);
+	const fabScale = useRef(new Animated.Value(1)).current;
+
+	const handleScanPressIn = () => {
+		Animated.spring(fabScale, {
+			toValue: 0.95,
+			useNativeDriver: true,
+			speed: 50,
+			bounciness: 4,
+		}).start();
+	};
+
+	const handleScanPressOut = () => {
+		Animated.spring(fabScale, {
+			toValue: 1,
+			useNativeDriver: true,
+			speed: 50,
+			bounciness: 4,
+		}).start();
+	};
 
 	const handleScan = () => {
 		hapticLight();
@@ -107,9 +127,16 @@ export function FloatingNavigationBar({
 			style={[styles.wrapper, { bottom: layout.navbarBottom + insets.bottom }]}
 		>
 			<View style={styles.fabWrapper}>
-				<Pressable style={styles.fab} onPress={handleScan}>
-					<Camera size={24} color={colors.textOnPrimary} strokeWidth={2.5} />
-				</Pressable>
+				<Animated.View style={{ transform: [{ scale: fabScale }] }}>
+					<Pressable
+						style={styles.fab}
+						onPress={handleScan}
+						onPressIn={handleScanPressIn}
+						onPressOut={handleScanPressOut}
+					>
+						<Camera size={24} color={colors.textOnPrimary} strokeWidth={2.5} />
+					</Pressable>
+				</Animated.View>
 			</View>
 
 			<View style={styles.pill}>
