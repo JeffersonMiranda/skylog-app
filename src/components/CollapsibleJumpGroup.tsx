@@ -40,7 +40,7 @@ const createStyles = (colors: ColorPalette) =>
 		},
 		title: { fontFamily: fonts.bold, flex: 1, paddingRight: 8 },
 		body: { overflow: "hidden" },
-		bodyInner: {},
+		collapsed: { height: 0 },
 	});
 
 export function CollapsibleJumpGroup({
@@ -51,26 +51,51 @@ export function CollapsibleJumpGroup({
 }: Props) {
 	const { colors } = useTheme();
 	const styles = useThemedStyles(createStyles);
+	const [trackedCount, setTrackedCount] = useState(group.jumps.length);
 	const [contentHeight, setContentHeight] = useState(0);
 	const animatedHeight = useRef(new Animated.Value(0)).current;
 
+	if (trackedCount !== group.jumps.length) {
+		setTrackedCount(group.jumps.length);
+		setContentHeight(0);
+	}
+
+	const measuredHeight =
+		trackedCount === group.jumps.length ? contentHeight : 0;
+
 	useEffect(() => {
-		if (contentHeight === 0) return;
+		if (measuredHeight === 0) return;
 
 		Animated.timing(animatedHeight, {
-			toValue: expanded ? contentHeight : 0,
+			toValue: expanded ? measuredHeight : 0,
 			duration: EXPAND_DURATION,
 			easing: Easing.out(Easing.cubic),
 			useNativeDriver: false,
 		}).start();
-	}, [expanded, contentHeight, animatedHeight]);
+	}, [expanded, measuredHeight, animatedHeight]);
 
 	const handleToggle = () => {
 		hapticLight();
 		onToggle();
 	};
 
+	const handleLayout = (height: number) => {
+		// A collapsed body is forced to height 0. Android then reports that
+		// clipped height, which would freeze the accordion shut.
+		if (!expanded || measuredHeight > 0) return;
+		const nextHeight = Math.round(height);
+		if (nextHeight <= 0) return;
+		animatedHeight.setValue(nextHeight);
+		setContentHeight(nextHeight);
+	};
+
 	const ChevronIcon = expanded ? ChevronUp : ChevronDown;
+	const bodyStyle =
+		measuredHeight > 0
+			? { height: animatedHeight }
+			: expanded
+				? null
+				: styles.collapsed;
 
 	return (
 		<View style={styles.container}>
@@ -81,15 +106,14 @@ export function CollapsibleJumpGroup({
 				<ChevronIcon size={20} color={colors.textSecondary} strokeWidth={2} />
 			</Pressable>
 
-			<Animated.View style={[styles.body, { height: animatedHeight }]}>
+			<Animated.View
+				style={[styles.body, bodyStyle]}
+				pointerEvents={expanded ? "auto" : "none"}
+			>
 				<View
-					style={styles.bodyInner}
-					onLayout={(e) => {
-						const height = e.nativeEvent.layout.height;
-						if (height > 0 && height !== contentHeight) {
-							setContentHeight(height);
-							if (expanded) animatedHeight.setValue(height);
-						}
+					collapsable={false}
+					onLayout={(event) => {
+						handleLayout(event.nativeEvent.layout.height);
 					}}
 				>
 					{group.jumps.map((jump) => (
