@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogFullScreen } from "../../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../../storybook/decorators/storybookDecorator";
 import { ScreenContainer } from "./ScreenContainer";
 import { TextBody } from "./TextBody";
 import { TextHeading } from "./TextHeading";
@@ -7,7 +7,7 @@ import { TextHeading } from "./TextHeading";
 const meta = {
 	title: "SkyLog/Primitives/ScreenContainer",
 	component: ScreenContainer,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof ScreenContainer>;
 
 export default meta;

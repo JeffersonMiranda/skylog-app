@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
-import { withSkyLogCanvas } from "../../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../../storybook/decorators/storybookDecorator";
 import { TextBody } from "./TextBody";
 import { TextDisplay } from "./TextDisplay";
 import { TextHeading } from "./TextHeading";
@@ -8,7 +8,7 @@ import { TextHeading } from "./TextHeading";
 const meta = {
 	title: "SkyLog/Primitives/Text",
 	component: TextHeading,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof TextHeading>;
 
 export default meta;

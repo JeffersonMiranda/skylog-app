@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
-import { withAltocumulusCanvas } from "../../storybook/decorators/altocumulusDecorator";
-import { altocumulusTokens } from "../../storybook/tokens/altocumulusTokens";
+import { withStorybookCanvas } from "../../storybook/decorators/storybookDecorator";
+import { themeStyles } from "../../storybook/theme";
 import { CompactJumpRow } from "./CompactJumpRow";
 import type { CompactJumpRowProps } from "./types";
 
@@ -27,9 +27,9 @@ const mockJumps: CompactJumpRowProps[] = [
 ];
 
 const meta = {
-	title: "Altocumulus/CompactJumpRow",
+	title: "SkyLog/Logbook/CompactJumpRow",
 	component: CompactJumpRow,
-	decorators: [withAltocumulusCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof CompactJumpRow>;
 
 export default meta;
@@ -42,13 +42,7 @@ export const Default: Story = {
 
 export const List: Story = {
 	render: () => (
-		<View
-			style={{
-				backgroundColor: altocumulusTokens.surface,
-				borderRadius: altocumulusTokens.radiusCard,
-				overflow: "hidden",
-			}}
-		>
+		<View style={themeStyles.mediumCard}>
 			{mockJumps.map((jump) => (
 				<CompactJumpRow key={jump.jumpNumber} {...jump} />
 			))}

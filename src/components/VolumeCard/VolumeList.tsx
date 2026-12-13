@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet } from "react-native";
-import { altocumulusTokens } from "../../storybook/tokens/altocumulusTokens";
+import { theme } from "../../storybook/theme";
 import type { VolumeCardProps } from "./types";
 import { VolumeCard } from "./VolumeCard";
 
@@ -21,13 +21,15 @@ export function VolumeList({ volumes }: Props) {
 	);
 }
 
+const { colors, layout } = theme;
+
 const styles = StyleSheet.create({
 	scroll: {
 		flex: 1,
-		backgroundColor: altocumulusTokens.background,
+		backgroundColor: colors.background,
 	},
 	list: {
-		padding: altocumulusTokens.spacingMd,
-		gap: altocumulusTokens.spacingMd,
+		padding: layout.padding.screen,
+		gap: layout.padding.cardInternal,
 	},
 });

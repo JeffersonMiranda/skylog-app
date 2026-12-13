@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
-import { withSkyLogCanvas } from "../../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../../storybook/decorators/storybookDecorator";
 import { StatusBadge } from "./StatusBadge";
 
 const meta = {
 	title: "SkyLog/Primitives/StatusBadge",
 	component: StatusBadge,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof StatusBadge>;
 
 export default meta;

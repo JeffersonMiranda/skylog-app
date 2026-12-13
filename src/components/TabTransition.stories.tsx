@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { darkColors } from "../constants/colors";
-import { withSkyLogFullScreen } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../storybook/decorators/storybookDecorator";
+import { theme } from "../storybook/theme";
 import type { Tab } from "./FloatingNavigationBar";
 import { TextHeading } from "./primitives/TextHeading";
 import { TabTransition } from "./TabTransition";
@@ -10,7 +10,7 @@ import { TabTransition } from "./TabTransition";
 const meta = {
 	title: "SkyLog/Navigation/TabTransition",
 	component: TabTransition,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof TabTransition>;
 
 export default meta;
@@ -58,6 +58,8 @@ export const Interactive: Story = {
 	},
 };
 
+const { colors } = theme;
+
 const styles = StyleSheet.create({
 	root: { flex: 1, padding: 20 },
 	toggleRow: { flexDirection: "row", gap: 8, marginBottom: 24 },
@@ -66,16 +68,16 @@ const styles = StyleSheet.create({
 		paddingVertical: 8,
 		borderRadius: 20,
 		borderWidth: 1,
-		borderColor: darkColors.borderSubtle,
+		borderColor: colors.border,
 	},
 	toggleActive: {
-		borderColor: darkColors.actionPrimary,
-		backgroundColor: `${darkColors.actionPrimary}22`,
+		borderColor: colors.brand.primary,
+		backgroundColor: colors.brand.accentLight,
 	},
 	toggleLabel: {
-		color: darkColors.textSecondary,
+		color: colors.text.muted,
 		textTransform: "capitalize",
 	},
-	toggleLabelActive: { color: darkColors.actionPrimary },
+	toggleLabelActive: { color: colors.brand.primary },
 	panel: { flex: 1, justifyContent: "center" },
 });

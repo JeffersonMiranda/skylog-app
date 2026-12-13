@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { altocumulusTokens } from "../../storybook/tokens/altocumulusTokens";
+import { fontSizes, fonts, theme } from "../../storybook/theme";
 import type { CompactJumpRowProps } from "./types";
+
+const { colors, layout } = theme;
 
 export function CompactJumpRow({
 	jumpNumber,
@@ -41,14 +43,14 @@ const styles = StyleSheet.create({
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
-		paddingVertical: 18,
-		paddingHorizontal: altocumulusTokens.spacingMd,
-		gap: altocumulusTokens.spacingLg,
+		paddingVertical: layout.padding.rowInternal,
+		paddingHorizontal: layout.padding.cardInternal,
+		gap: layout.padding.cardInternal,
 	},
 	number: {
-		fontFamily: altocumulusTokens.fontBold,
-		fontSize: 17,
-		color: altocumulusTokens.primaryAccent,
+		fontFamily: fonts.bold,
+		fontSize: fontSizes.bodyLarge,
+		color: colors.brand.primary,
 		minWidth: 64,
 	},
 	info: {
@@ -56,26 +58,26 @@ const styles = StyleSheet.create({
 		gap: 4,
 	},
 	date: {
-		fontFamily: altocumulusTokens.fontSemiBold,
-		fontSize: 15,
-		color: altocumulusTokens.textMain,
+		fontFamily: fonts.semiBold,
+		fontSize: fontSizes.bodyLarge,
+		color: colors.text.main,
 	},
 	metaRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		gap: altocumulusTokens.spacingMd,
+		gap: layout.padding.cardInternal,
 	},
 	type: {
-		fontFamily: altocumulusTokens.fontRegular,
-		fontSize: 14,
-		color: altocumulusTokens.textMain,
+		fontFamily: fonts.regular,
+		fontSize: fontSizes.bodyMain,
+		color: colors.text.main,
 	},
 	dropzone: {
 		flex: 1,
-		fontFamily: altocumulusTokens.fontRegular,
-		fontSize: 14,
-		color: altocumulusTokens.textMuted,
+		fontFamily: fonts.regular,
+		fontSize: fontSizes.bodyMain,
+		color: colors.text.muted,
 		textAlign: "right",
 	},
 	pressed: { opacity: 0.75 },

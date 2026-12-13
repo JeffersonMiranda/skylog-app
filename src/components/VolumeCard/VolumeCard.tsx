@@ -1,8 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import {
-	altocumulusStyles,
-	altocumulusTokens,
-} from "../../storybook/tokens/altocumulusTokens";
+import { themeStyles } from "../../storybook/theme";
 import type { VolumeCardProps } from "./types";
 
 export function VolumeCard({
@@ -19,9 +16,9 @@ export function VolumeCard({
 
 	const content = (
 		<View style={styles.card}>
-			<Text style={altocumulusStyles.title}>{title}</Text>
-			<Text style={altocumulusStyles.subtitle}>{dateRange}</Text>
-			<Text style={altocumulusStyles.meta}>
+			<Text style={themeStyles.volumeTitle}>{title}</Text>
+			<Text style={themeStyles.volumeSubtitle}>{dateRange}</Text>
+			<Text style={themeStyles.volumeMeta}>
 				{totalFlightHours} total flight time
 			</Text>
 		</View>
@@ -42,9 +39,6 @@ export function VolumeCard({
 }
 
 const styles = StyleSheet.create({
-	card: {
-		...altocumulusStyles.card,
-		backgroundColor: altocumulusTokens.surface,
-	},
-	pressed: { opacity: 0.94 },
+	card: themeStyles.macroCard,
+	pressed: { opacity: 0.92 },
 });

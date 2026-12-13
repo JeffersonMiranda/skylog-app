@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogCanvas } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../storybook/decorators/storybookDecorator";
 import { mockJump } from "../storybook/fixtures/mockData";
 import { LegacyCompactJumpRow } from "./LegacyCompactJumpRow";
 
 const meta = {
 	title: "SkyLog/Logbook/LegacyCompactJumpRow",
 	component: LegacyCompactJumpRow,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof LegacyCompactJumpRow>;
 
 export default meta;

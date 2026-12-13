@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogFullScreen } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../storybook/decorators/storybookDecorator";
 import { ScanProgressBar } from "./ScanProgressBar";
 
 const meta = {
 	title: "SkyLog/Loading/ScanProgressBar",
 	component: ScanProgressBar,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof ScanProgressBar>;
 
 export default meta;

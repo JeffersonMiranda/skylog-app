@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogFullScreen } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../storybook/decorators/storybookDecorator";
 import { TriviaRotator } from "./TriviaRotator";
 
 const meta = {
 	title: "SkyLog/Loading/TriviaRotator",
 	component: TriviaRotator,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof TriviaRotator>;
 
 export default meta;

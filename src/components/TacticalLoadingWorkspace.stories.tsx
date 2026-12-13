@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogFullScreen } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../storybook/decorators/storybookDecorator";
 import { TacticalLoadingWorkspace } from "./TacticalLoadingWorkspace";
 
 const meta = {
 	title: "SkyLog/Loading/TacticalLoadingWorkspace",
 	component: TacticalLoadingWorkspace,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof TacticalLoadingWorkspace>;
 
 export default meta;

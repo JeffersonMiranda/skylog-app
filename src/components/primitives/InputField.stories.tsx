@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogCanvas } from "../../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../../storybook/decorators/storybookDecorator";
 import { InputField } from "./InputField";
 
 const meta = {
 	title: "SkyLog/Primitives/InputField",
 	component: InputField,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof InputField>;
 
 export default meta;

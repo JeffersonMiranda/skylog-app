@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { darkColors } from "../constants/colors";
-import { withSkyLogFullScreen } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../storybook/decorators/storybookDecorator";
 import { mockJump } from "../storybook/fixtures/mockData";
+import { theme } from "../storybook/theme";
 import { JumpDetailModal } from "./JumpDetailModal";
 
 const meta = {
 	title: "SkyLog/Logbook/JumpDetailModal",
 	component: JumpDetailModal,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof JumpDetailModal>;
 
 export default meta;
@@ -23,7 +23,7 @@ function ModalDemo({ startOpen = true }: { startOpen?: boolean }) {
 		<View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
 			{!visible ? (
 				<Pressable onPress={() => setVisible(true)}>
-					<Text style={{ color: darkColors.textPrimary, fontSize: 16 }}>
+					<Text style={{ color: theme.colors.text.main, fontSize: 16 }}>
 						Open jump detail
 					</Text>
 				</Pressable>

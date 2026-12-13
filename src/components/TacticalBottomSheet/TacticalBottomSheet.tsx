@@ -17,13 +17,20 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { altocumulusTokens } from "../../storybook/tokens/altocumulusTokens";
+import { fontSizes, fonts, theme } from "../../storybook/theme";
 import type { InspectionSegment, TacticalBottomSheetProps } from "./types";
+
+const { colors, layout } = theme;
+
+interface ContextualPillStyle {
+	bg: string;
+	text: string;
+	icon: string;
+}
 
 interface SegmentConfig {
 	icon: LucideIcon;
-	backgroundColor: string;
-	foregroundColor: string;
+	pill: ContextualPillStyle;
 }
 
 function SegmentPill({
@@ -34,19 +41,20 @@ function SegmentPill({
 	config: SegmentConfig;
 }) {
 	const Icon = config.icon;
+	const { pill } = config;
 
 	return (
-		<View style={[styles.segment, { backgroundColor: config.backgroundColor }]}>
+		<View style={[styles.segment, { backgroundColor: pill.bg }]}>
 			<View
 				style={[
 					styles.iconCircle,
-					{ backgroundColor: `${config.foregroundColor}22` },
+					{ backgroundColor: colors.brand.accentLight },
 				]}
 			>
-				<Icon size={18} color={config.foregroundColor} strokeWidth={2} />
+				<Icon size={20} color={pill.icon} strokeWidth={2} />
 			</View>
 			<View style={styles.segmentText}>
-				<Text style={[styles.segmentLabel, { color: config.foregroundColor }]}>
+				<Text style={[styles.segmentLabel, { color: pill.text }]}>
 					{segment.label}
 				</Text>
 				<Text style={styles.segmentValue}>{segment.value}</Text>
@@ -103,8 +111,8 @@ export function TacticalBottomSheet({
 			<View style={styles.overlay}>
 				<Pressable style={styles.backdrop} onPress={handleClose}>
 					<BlurView
-						intensity={48}
-						tint="light"
+						intensity={40}
+						tint="dark"
 						style={StyleSheet.absoluteFill}
 						pointerEvents="none"
 					/>
@@ -115,7 +123,7 @@ export function TacticalBottomSheet({
 					style={[
 						styles.sheet,
 						{
-							paddingBottom: insets.bottom + altocumulusTokens.spacingMd,
+							paddingBottom: insets.bottom + layout.padding.cardInternal,
 							transform: [{ translateY }],
 						},
 					]}
@@ -136,11 +144,7 @@ export function TacticalBottomSheet({
 							accessibilityRole="button"
 							accessibilityLabel="Close"
 						>
-							<X
-								size={20}
-								color={altocumulusTokens.textMuted}
-								strokeWidth={2}
-							/>
+							<X size={20} color={colors.text.muted} strokeWidth={2} />
 						</Pressable>
 					</View>
 
@@ -150,31 +154,28 @@ export function TacticalBottomSheet({
 						segment={aircraft}
 						config={{
 							icon: Plane,
-							backgroundColor: altocumulusTokens.segmentGreenBg,
-							foregroundColor: altocumulusTokens.segmentGreenFg,
+							pill: colors.contextualPills.aircraft,
 						}}
 					/>
 					<SegmentPill
 						segment={equipment}
 						config={{
 							icon: Package,
-							backgroundColor: altocumulusTokens.segmentYellowBg,
-							foregroundColor: altocumulusTokens.segmentYellowFg,
+							pill: colors.contextualPills.equipment,
 						}}
 					/>
 					<SegmentPill
 						segment={weather}
 						config={{
 							icon: CloudSun,
-							backgroundColor: altocumulusTokens.segmentPurpleBg,
-							foregroundColor: altocumulusTokens.segmentPurpleFg,
+							pill: colors.contextualPills.weather,
 						}}
 					/>
 
 					<View style={styles.signatureRow}>
 						<PenLine
 							size={14}
-							color={altocumulusTokens.segmentPurpleFg}
+							color={colors.contextualPills.weather.icon}
 							strokeWidth={2}
 						/>
 						<Text style={styles.signatureText}>
@@ -212,118 +213,122 @@ const styles = StyleSheet.create({
 	},
 	backdropTint: {
 		...StyleSheet.absoluteFillObject,
-		backgroundColor: "rgba(10, 17, 40, 0.18)",
+		backgroundColor: "rgba(0, 0, 0, 0.45)",
 	},
 	sheetHeader: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		marginBottom: altocumulusTokens.spacingMd,
+		marginBottom: layout.padding.cardInternal,
 	},
 	handleHitArea: {
 		flex: 1,
 		alignItems: "center",
-		paddingVertical: altocumulusTokens.spacingSm,
+		paddingVertical: layout.padding.rowInternal,
 	},
 	closeButton: {
 		position: "absolute",
 		right: 0,
 		top: 0,
-		padding: altocumulusTokens.spacingSm,
+		padding: layout.padding.rowInternal,
 	},
 	sheet: {
-		backgroundColor: altocumulusTokens.surface,
-		borderTopLeftRadius: 24,
-		borderTopRightRadius: 24,
-		paddingHorizontal: altocumulusTokens.spacingLg,
-		paddingTop: altocumulusTokens.spacingMd,
+		backgroundColor: colors.surface,
+		borderTopLeftRadius: layout.borderRadius.largeCard,
+		borderTopRightRadius: layout.borderRadius.largeCard,
+		borderTopWidth: 1,
+		borderLeftWidth: 1,
+		borderRightWidth: 1,
+		borderColor: colors.border,
+		paddingHorizontal: layout.padding.screen,
+		paddingTop: layout.padding.cardInternal,
 	},
 	handle: {
 		width: 40,
 		height: 4,
 		borderRadius: 2,
-		backgroundColor: altocumulusTokens.background,
+		backgroundColor: colors.border,
 	},
 	sheetTitle: {
-		fontFamily: altocumulusTokens.fontBold,
-		fontSize: 18,
-		color: altocumulusTokens.textMain,
-		marginBottom: altocumulusTokens.spacingMd,
+		fontFamily: fonts.bold,
+		fontSize: fontSizes.h2,
+		color: colors.text.main,
+		marginBottom: layout.padding.cardInternal,
 	},
 	segment: {
 		flexDirection: "row",
 		alignItems: "center",
-		borderRadius: altocumulusTokens.radiusPill,
-		padding: altocumulusTokens.spacingMd,
-		marginBottom: altocumulusTokens.spacingSm,
-		gap: altocumulusTokens.spacingMd,
+		borderRadius: layout.borderRadius.pillButton,
+		padding: layout.padding.cardInternal,
+		marginBottom: layout.padding.rowInternal,
+		gap: layout.padding.cardInternal,
 	},
 	iconCircle: {
-		width: 36,
-		height: 36,
-		borderRadius: 18,
+		width: layout.borderRadius.avatar,
+		height: layout.borderRadius.avatar,
+		borderRadius: layout.borderRadius.avatar / 2,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	segmentText: { flex: 1 },
 	segmentLabel: {
-		fontFamily: altocumulusTokens.fontSemiBold,
-		fontSize: 11,
+		fontFamily: fonts.semiBold,
+		fontSize: fontSizes.caption,
 		textTransform: "uppercase",
 		letterSpacing: 0.6,
 	},
 	segmentValue: {
-		fontFamily: altocumulusTokens.fontBold,
-		fontSize: 15,
-		color: altocumulusTokens.textMain,
+		fontFamily: fonts.bold,
+		fontSize: fontSizes.bodyLarge,
+		color: colors.text.main,
 		marginTop: 2,
 	},
 	segmentDetail: {
-		fontFamily: altocumulusTokens.fontRegular,
-		fontSize: 12,
-		color: altocumulusTokens.textMuted,
+		fontFamily: fonts.regular,
+		fontSize: fontSizes.bodySmall,
+		color: colors.text.muted,
 		marginTop: 2,
 	},
 	signatureRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 6,
-		marginTop: altocumulusTokens.spacingSm,
-		marginBottom: altocumulusTokens.spacingMd,
+		marginTop: layout.padding.rowInternal,
+		marginBottom: layout.padding.cardInternal,
 	},
 	signatureText: {
-		fontFamily: altocumulusTokens.fontRegular,
-		fontSize: 12,
-		color: altocumulusTokens.segmentPurpleFg,
+		fontFamily: fonts.regular,
+		fontSize: fontSizes.bodySmall,
+		color: colors.contextualPills.weather.text,
 	},
 	footer: {
 		flexDirection: "row",
-		gap: altocumulusTokens.spacingMd,
+		gap: layout.padding.cardInternal,
 	},
 	ignoreButton: {
 		flex: 1,
-		paddingVertical: 14,
-		borderRadius: altocumulusTokens.radiusPill,
+		paddingVertical: layout.padding.cardInternal,
+		borderRadius: layout.borderRadius.pillButton,
 		borderWidth: 1,
-		borderColor: altocumulusTokens.textMuted,
+		borderColor: colors.border,
 		alignItems: "center",
-		backgroundColor: altocumulusTokens.surface,
+		backgroundColor: colors.surface,
 	},
 	ignoreLabel: {
-		fontFamily: altocumulusTokens.fontSemiBold,
-		fontSize: 15,
-		color: altocumulusTokens.textMain,
+		fontFamily: fonts.semiBold,
+		fontSize: fontSizes.bodyLarge,
+		color: colors.text.main,
 	},
 	shareButton: {
 		flex: 1,
-		paddingVertical: 14,
-		borderRadius: altocumulusTokens.radiusPill,
-		backgroundColor: altocumulusTokens.primaryAccent,
+		paddingVertical: layout.padding.cardInternal,
+		borderRadius: layout.borderRadius.pillButton,
+		backgroundColor: colors.brand.primary,
 		alignItems: "center",
 	},
 	shareLabel: {
-		fontFamily: altocumulusTokens.fontBold,
-		fontSize: 15,
-		color: altocumulusTokens.surface,
+		fontFamily: fonts.bold,
+		fontSize: fontSizes.bodyLarge,
+		color: colors.text.inverse,
 	},
 });

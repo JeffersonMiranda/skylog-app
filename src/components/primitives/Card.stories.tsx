@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { StyleSheet } from "react-native";
-import { withSkyLogCanvas } from "../../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../../storybook/decorators/storybookDecorator";
 import { Card } from "./Card";
 import { TextBody } from "./TextBody";
 
 const meta = {
 	title: "SkyLog/Primitives/Card",
 	component: Card,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof Card>;
 
 export default meta;

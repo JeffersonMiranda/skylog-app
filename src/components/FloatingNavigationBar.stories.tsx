@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { useState } from "react";
 import { View } from "react-native";
-import { darkColors } from "../constants/colors";
-import { withSkyLogFullScreen } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../storybook/decorators/storybookDecorator";
+import { theme } from "../storybook/theme";
 import { FloatingNavigationBar, type Tab } from "./FloatingNavigationBar";
 import { TextBody } from "./primitives/TextBody";
 import { TextHeading } from "./primitives/TextHeading";
@@ -10,7 +10,7 @@ import { TextHeading } from "./primitives/TextHeading";
 const meta = {
 	title: "SkyLog/Navigation/FloatingNavigationBar",
 	component: FloatingNavigationBar,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof FloatingNavigationBar>;
 
 export default meta;
@@ -55,7 +55,7 @@ export const LogbookActive: Story = {
 
 export const ProfileActive: Story = {
 	render: () => (
-		<View style={{ flex: 1, backgroundColor: darkColors.backgroundPrimary }}>
+		<View style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			<View style={{ flex: 1 }} />
 			<FloatingNavigationBar
 				activeTab="profile"

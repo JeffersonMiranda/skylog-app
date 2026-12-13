@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { useState } from "react";
-import { withSkyLogCanvas } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../storybook/decorators/storybookDecorator";
 import { mockJumpGroup } from "../storybook/fixtures/mockData";
 import { CollapsibleJumpGroup } from "./CollapsibleJumpGroup";
 
 const meta = {
 	title: "SkyLog/Logbook/CollapsibleJumpGroup",
 	component: CollapsibleJumpGroup,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof CollapsibleJumpGroup>;
 
 export default meta;

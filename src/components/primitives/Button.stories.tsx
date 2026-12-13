@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogCanvas } from "../../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../../storybook/decorators/storybookDecorator";
 import { Button } from "./Button";
 
 const meta = {
 	title: "SkyLog/Primitives/Button",
 	component: Button,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof Button>;
 
 export default meta;

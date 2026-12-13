@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { useState } from "react";
-import { withSkyLogCanvas } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../storybook/decorators/storybookDecorator";
 import { mockJump } from "../storybook/fixtures/mockData";
 import type { Jump } from "../types/jump";
 import { FocusReviewCard } from "./FocusReviewCard";
@@ -8,7 +8,7 @@ import { FocusReviewCard } from "./FocusReviewCard";
 const meta = {
 	title: "SkyLog/Logbook/FocusReviewCard",
 	component: FocusReviewCard,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof FocusReviewCard>;
 
 export default meta;

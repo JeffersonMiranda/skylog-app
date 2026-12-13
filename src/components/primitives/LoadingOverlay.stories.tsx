@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogFullScreen } from "../../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../../storybook/decorators/storybookDecorator";
 import { LoadingOverlay } from "./LoadingOverlay";
 
 const meta = {
 	title: "SkyLog/Primitives/LoadingOverlay",
 	component: LoadingOverlay,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof LoadingOverlay>;
 
 export default meta;

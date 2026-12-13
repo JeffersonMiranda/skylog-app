@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { withAltocumulusFullScreen } from "../../storybook/decorators/altocumulusDecorator";
-import { altocumulusTokens } from "../../storybook/tokens/altocumulusTokens";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { withStorybookFullScreen } from "../../storybook/decorators/storybookDecorator";
+import { fontSizes, fonts, theme, themeStyles } from "../../storybook/theme";
 import { CompactJumpRow } from "../CompactJumpRow/CompactJumpRow";
 import type { CompactJumpRowProps } from "../CompactJumpRow/types";
 import { TacticalBottomSheet } from "./TacticalBottomSheet";
 import type { InspectionSegment } from "./types";
+
+const { colors, layout } = theme;
 
 const mockJumps: CompactJumpRowProps[] = [
 	{
@@ -60,29 +62,14 @@ function InteractiveDemo() {
 	const segments = selected ? buildSegments(selected) : null;
 
 	return (
-		<View style={{ flex: 1, backgroundColor: altocumulusTokens.background }}>
-			<Text
-				style={{
-					fontFamily: altocumulusTokens.fontBold,
-					fontSize: 16,
-					color: altocumulusTokens.textMain,
-					padding: altocumulusTokens.spacingMd,
-				}}
-			>
-				Tap a jump to inspect
-			</Text>
+		<View style={storyStyles.screen}>
+			<Text style={storyStyles.hint}>Tap a jump to inspect</Text>
 			<ScrollView
 				contentContainerStyle={{
-					paddingHorizontal: altocumulusTokens.spacingMd,
+					paddingHorizontal: layout.padding.screen,
 				}}
 			>
-				<View
-					style={{
-						backgroundColor: altocumulusTokens.surface,
-						borderRadius: altocumulusTokens.radiusCard,
-						overflow: "hidden",
-					}}
-				>
+				<View style={themeStyles.mediumCard}>
 					{mockJumps.map((jump) => (
 						<CompactJumpRow
 							key={jump.jumpNumber}
@@ -116,26 +103,13 @@ function OpenDemo() {
 	const segments = buildSegments(mockJumps[0]);
 
 	return (
-		<View style={{ flex: 1, backgroundColor: altocumulusTokens.background }}>
+		<View style={storyStyles.screen}>
 			{!visible ? (
 				<Pressable
 					onPress={() => setVisible(true)}
-					style={{
-						margin: altocumulusTokens.spacingMd,
-						padding: altocumulusTokens.spacingMd,
-						borderRadius: altocumulusTokens.radiusPill,
-						backgroundColor: altocumulusTokens.surface,
-						alignItems: "center",
-					}}
+					style={storyStyles.reopenButton}
 				>
-					<Text
-						style={{
-							fontFamily: altocumulusTokens.fontSemiBold,
-							color: altocumulusTokens.textMain,
-						}}
-					>
-						Open bottom sheet
-					</Text>
+					<Text style={storyStyles.reopenLabel}>Open bottom sheet</Text>
 				</Pressable>
 			) : null}
 
@@ -152,10 +126,36 @@ function OpenDemo() {
 	);
 }
 
+const storyStyles = StyleSheet.create({
+	screen: {
+		flex: 1,
+		backgroundColor: colors.background,
+	},
+	hint: {
+		fontFamily: fonts.bold,
+		fontSize: fontSizes.bodyLarge,
+		color: colors.text.main,
+		padding: layout.padding.screen,
+	},
+	reopenButton: {
+		margin: layout.padding.screen,
+		padding: layout.padding.cardInternal,
+		borderRadius: layout.borderRadius.pillButton,
+		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
+		alignItems: "center",
+	},
+	reopenLabel: {
+		fontFamily: fonts.semiBold,
+		color: colors.text.main,
+	},
+});
+
 const meta = {
-	title: "Altocumulus/TacticalBottomSheet",
+	title: "SkyLog/Logbook/TacticalBottomSheet",
 	component: TacticalBottomSheet,
-	decorators: [withAltocumulusFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof TacticalBottomSheet>;
 
 export default meta;

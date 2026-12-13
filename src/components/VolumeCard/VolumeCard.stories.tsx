@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withAltocumulusCanvas } from "../../storybook/decorators/altocumulusDecorator";
+import { withStorybookCanvas } from "../../storybook/decorators/storybookDecorator";
 import type { VolumeCardProps } from "./types";
 import { VolumeCard } from "./VolumeCard";
 import { VolumeList } from "./VolumeList";
@@ -48,9 +48,9 @@ const mockVolumes: VolumeCardProps[] = [
 ];
 
 const meta = {
-	title: "Altocumulus/VolumeCard",
+	title: "SkyLog/Logbook/VolumeCard",
 	component: VolumeCard,
-	decorators: [withAltocumulusCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof VolumeCard>;
 
 export default meta;

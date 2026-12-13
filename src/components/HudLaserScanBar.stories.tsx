@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { withSkyLogFullScreen } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookFullScreen } from "../storybook/decorators/storybookDecorator";
 import { HudLaserScanBar } from "./HudLaserScanBar";
 
 const meta = {
 	title: "SkyLog/Loading/HudLaserScanBar",
 	component: HudLaserScanBar,
-	decorators: [withSkyLogFullScreen],
+	decorators: [withStorybookFullScreen],
 } satisfies Meta<typeof HudLaserScanBar>;
 
 export default meta;

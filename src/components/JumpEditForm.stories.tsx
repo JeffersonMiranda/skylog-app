@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { useState } from "react";
-import { withSkyLogCanvas } from "../storybook/decorators/skyLogDecorator";
+import { withStorybookCanvas } from "../storybook/decorators/storybookDecorator";
 import { mockJump } from "../storybook/fixtures/mockData";
 import type { Jump } from "../types/jump";
 import { JumpEditForm } from "./JumpEditForm";
@@ -8,7 +8,7 @@ import { JumpEditForm } from "./JumpEditForm";
 const meta = {
 	title: "SkyLog/Logbook/JumpEditForm",
 	component: JumpEditForm,
-	decorators: [withSkyLogCanvas],
+	decorators: [withStorybookCanvas],
 } satisfies Meta<typeof JumpEditForm>;
 
 export default meta;
